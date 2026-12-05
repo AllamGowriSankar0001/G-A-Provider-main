@@ -1,3 +1,4 @@
+import KeycapOrb from './components/KeycapOrb';
 import { useEffect, useId, useState } from 'react';
 import {
   ArrowDownRight,
@@ -14,10 +15,12 @@ import {
   Layers3,
   Menu,
   MessageSquareText,
-  MonitorSmartphone,
   Network,
   PanelsTopLeft,
+  Pause,
   Phone,
+  Play,
+  Plus,
   Rocket,
   Send,
   ShieldCheck,
@@ -26,6 +29,17 @@ import {
   X,
   Zap,
 } from 'lucide-react';
+import {
+  siExpress,
+  siJavascript,
+  siMongodb,
+  siNodedotjs,
+  siPython,
+  siReact,
+  siTailwindcss,
+  siTypescript,
+  siWhatsapp,
+} from 'simple-icons';
 
 const products = [
   {
@@ -102,28 +116,32 @@ const products = [
 
 const services = [
   {
-    icon: PanelsTopLeft,
     number: '01',
     title: 'Website Development',
     description: 'Modern, responsive and scalable websites for businesses, startups and individuals.',
+    details: 'From first impression to conversion, we build web experiences around your audience, content and goals.',
+    features: ['Business websites', 'Landing pages', 'Responsive UI', 'Scalable builds'],
   },
   {
-    icon: MonitorSmartphone,
     number: '02',
     title: 'App Development',
     description: 'Android, iOS and cross-platform mobile application development.',
+    details: 'We create mobile experiences shaped around your users and workflows, with a focus on clarity and ease of use.',
+    features: ['Android apps', 'iOS apps', 'Cross-platform builds', 'Mobile UI'],
   },
   {
-    icon: ShieldCheck,
     number: '03',
     title: 'Software Testing',
     description: 'Manual testing, API testing, functional testing and automation testing.',
+    details: 'Structured quality checks help identify issues across important user flows before they reach your customers.',
+    features: ['Functional testing', 'API testing', 'Manual QA', 'Test automation'],
   },
   {
-    icon: Braces,
     number: '04',
     title: 'Academic Projects & Technical Guidance',
     description: 'Academic project development support, technical mentoring, implementation assistance and documentation guidance.',
+    details: 'Practical guidance helps learners plan, build and explain their projects while understanding the technical choices involved.',
+    features: ['Project planning', 'Technical mentoring', 'Implementation guidance', 'Documentation support'],
   },
 ];
 
@@ -151,18 +169,37 @@ const principles = [
 ];
 
 const technologies = [
-  ['React', 'Re'],
-  ['React Native', 'Rn'],
-  ['Node.js', 'N'],
-  ['Express.js', 'Ex'],
-  ['MongoDB', 'M'],
-  ['JavaScript', 'JS'],
-  ['TypeScript', 'TS'],
-  ['Python', 'Py'],
-  ['Tailwind CSS', 'Tw'],
-  ['REST APIs', 'API'],
-  ['Meta WhatsApp Cloud API', 'WA'],
-  ['AI Integrations', 'AI'],
+  { name: 'React', logo: siReact },
+  { name: 'React Native', logo: siReact },
+  { name: 'Node.js', logo: siNodedotjs },
+  { name: 'Express.js', logo: siExpress },
+  { name: 'MongoDB', logo: siMongodb },
+  { name: 'JavaScript', logo: siJavascript },
+  { name: 'TypeScript', logo: siTypescript },
+  { name: 'Python', logo: siPython },
+  { name: 'Tailwind CSS', logo: siTailwindcss },
+  { name: 'REST APIs', Icon: Braces },
+  { name: 'Meta WhatsApp Cloud API', logo: siWhatsapp },
+  { name: 'AI Integrations', Icon: Sparkles },
+];
+
+const aboutKeys = [
+  { icon: 'star', finish: 'cobalt', hotkey: 'a' },
+  { icon: 'code', finish: 'ink' },
+  { icon: 'braces', finish: 'ash' },
+  { icon: 'layers', finish: 'glass' },
+  { icon: 'cube', finish: 'cobalt' },
+  { icon: 'bolt', finish: 'lime' },
+  { icon: 'shield', finish: 'ink' },
+  { icon: 'layers', finish: 'glass' },
+  { icon: 'gear', finish: 'ash' },
+  { label: 'AI', finish: 'cobalt', hotkey: 'i' },
+  { icon: 'check', finish: 'lime' },
+  { icon: 'cursor', finish: 'ink' },
+  { icon: 'search', finish: 'ash' },
+  { icon: 'cube', finish: 'glass' },
+  { icon: 'terminal', finish: 'ink' },
+  { label: 'TZN', finish: 'cobalt' },
 ];
 
 const navItems = [
@@ -213,10 +250,7 @@ function Reveal({ children, className = '', delay = 0 }) {
 function Brand({ compact = false }) {
   return (
     <a className={`brand ${compact ? 'brand-compact' : ''}`} href="#home" aria-label="G&A Providers home">
-      <span className="brand-wordmark">
-        <strong>G&amp;A</strong>
-        <span>PROVIDERS</span>
-      </span>
+      <img className="brand-logo" src="/ga-providers-logo.png" alt="" />
     </a>
   );
 }
@@ -234,40 +268,55 @@ function Header() {
 
   useEffect(() => {
     if (!menuOpen) return undefined;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
     const handleKeyDown = event => {
       if (event.key === 'Escape') setMenuOpen(false);
     };
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
   }, [menuOpen]);
 
   return (
-    <header className={`site-header ${scrolled ? 'is-scrolled' : ''}`}>
-      <div className="nav-shell">
-        <Brand />
-        <nav id="primary-navigation" className={`main-nav ${menuOpen ? 'is-open' : ''}`} aria-label="Main navigation">
-          {navItems.map(([label, href]) => (
-            <a key={href} href={href} onClick={() => setMenuOpen(false)}>{label}</a>
-          ))}
-          <a className="mobile-nav-cta" href="#contact" onClick={() => setMenuOpen(false)}>
+    <>
+      <header className={`site-header ${scrolled ? 'is-scrolled' : ''} ${menuOpen ? 'is-menu-open' : ''}`}>
+        <div className="nav-shell">
+          <Brand />
+          <nav id="primary-navigation" className={`main-nav ${menuOpen ? 'is-open' : ''}`} aria-label="Main navigation">
+            {navItems.map(([label, href]) => (
+              <a key={href} href={href} onClick={() => setMenuOpen(false)}>{label}</a>
+            ))}
+            <a className="mobile-nav-cta" href="#contact" onClick={() => setMenuOpen(false)}>
+              Get in Touch <ArrowUpRight size={15} />
+            </a>
+          </nav>
+          <a className="button button-small nav-cta" href="#contact">
             Get in Touch <ArrowUpRight size={15} />
           </a>
-        </nav>
-        <a className="button button-small nav-cta" href="#contact">
-          Get in Touch <ArrowUpRight size={15} />
-        </a>
-        <button
-          className="menu-toggle"
-          type="button"
-          aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-          aria-expanded={menuOpen}
-          aria-controls="primary-navigation"
-          onClick={() => setMenuOpen(open => !open)}
-        >
-          {menuOpen ? <X size={21} /> : <Menu size={21} />}
-        </button>
-      </div>
-    </header>
+          <button
+            className="menu-toggle"
+            type="button"
+            aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            aria-expanded={menuOpen}
+            aria-controls="primary-navigation"
+            onClick={() => setMenuOpen(open => !open)}
+          >
+            {menuOpen ? <X size={21} /> : <Menu size={21} />}
+          </button>
+        </div>
+      </header>
+      <button
+        className={`nav-backdrop ${menuOpen ? 'is-visible' : ''}`}
+        type="button"
+        aria-label="Dismiss navigation overlay"
+        aria-hidden={!menuOpen}
+        tabIndex={menuOpen ? 0 : -1}
+        onClick={() => setMenuOpen(false)}
+      />
+    </>
   );
 }
 
@@ -423,6 +472,8 @@ function Products() {
 }
 
 function Services() {
+  const [openService, setOpenService] = useState('01');
+
   return (
     <section className="section services-section" id="services">
       <div className="container">
@@ -433,14 +484,42 @@ function Services() {
             description="From initial ideas to production-ready software, we help individuals, startups and businesses turn their ideas into reality."
           />
         </Reveal>
-        <div className="services-grid">
-          {services.map(({ icon: Icon, number, title, description }, index) => (
-            <Reveal className="service-card" key={number} delay={index * 65}>
-              <div className="service-top"><span className="service-icon"><Icon size={20} strokeWidth={1.7} /></span><span>{number}</span></div>
-              <h3>{title}</h3>
-              <p>{description}</p>
-              <a href="#contact" aria-label={`Learn more about ${title}`}>Learn More <ArrowUpRight size={15} /></a>
-            </Reveal>
+        <div className="services-list">
+          {services.map(({ number, title, description, details, features }) => (
+            <article className={`service-row ${openService === number ? 'is-open' : ''}`} key={number}>
+              <button
+                className="service-row-toggle"
+                type="button"
+                aria-expanded={openService === number}
+                aria-controls={`service-details-${number}`}
+                onClick={() => setOpenService(openService === number ? null : number)}
+              >
+                <span className="service-row-control">
+                  <span className="service-row-number">({number})</span>
+                  {openService === number ? <X size={18} /> : <Plus size={18} />}
+                </span>
+                <span className="service-row-title">{title}</span>
+              </button>
+              <div className="service-row-details" id={`service-details-${number}`} hidden={openService !== number}>
+                <div className="service-row-meta">
+                  <div className="service-row-meta-block">
+                    <span>Service</span>
+                    <strong>{title}</strong>
+                  </div>
+                  <div className="service-row-meta-block">
+                    <span>Details</span>
+                    <a href="#contact" aria-label={`Discuss ${title}`}>Discuss service <ArrowUpRight size={14} /></a>
+                  </div>
+                </div>
+                <div className="service-row-content">
+                  <p>{description}</p>
+                  <p>{details}</p>
+                  <ul className="service-row-features">
+                    {features.map((feature) => <li key={feature}>{feature}</li>)}
+                  </ul>
+                </div>
+              </div>
+            </article>
           ))}
         </div>
         <Reveal>
@@ -478,6 +557,30 @@ function WhyUs() {
 }
 
 function Technologies() {
+  const [isPaused, setIsPaused] = useState(false);
+
+  const renderTechnologySet = (duplicate = false) => (
+    <div className="technology-set" role={duplicate ? undefined : 'list'} aria-hidden={duplicate || undefined}>
+      {technologies.map(({ name, logo, Icon }) => (
+        <div className="technology-item" key={name} role={duplicate ? undefined : 'listitem'}>
+          {logo ? (
+            <svg
+              className="technology-logo"
+              viewBox="0 0 24 24"
+              fill={logo.hex === '000000' ? '#f5f7f5' : `#${logo.hex}`}
+              aria-hidden="true"
+            >
+              <path d={logo.path} />
+            </svg>
+          ) : (
+            <Icon className="technology-logo technology-logo-generic" aria-hidden="true" />
+          )}
+          <span>{name}</span>
+        </div>
+      ))}
+    </div>
+  );
+
   return (
     <section className="technology-section" aria-labelledby="tech-title">
       <div className="container">
@@ -487,12 +590,22 @@ function Technologies() {
             <p>A considered mix of modern technologies for reliable, adaptable digital products.</p>
           </div>
         </Reveal>
-        <div className="technology-grid">
-          {technologies.map(([name, mark], index) => (
-            <Reveal className="technology-item" key={name} delay={(index % 6) * 35}>
-              <span className={`tech-mark tech-mark-${index % 6}`}>{mark}</span><span>{name}</span>
-            </Reveal>
-          ))}
+        <div className="technology-marquee" role="region" aria-label="Technologies we work with">
+          <div className={`technology-track ${isPaused ? 'is-paused' : ''}`}>
+            {renderTechnologySet()}
+            {renderTechnologySet(true)}
+          </div>
+        </div>
+        <div className="technology-marquee-controls">
+          <button
+            className="technology-toggle"
+            type="button"
+            aria-label={isPaused ? 'Resume technology logo scroll' : 'Pause technology logo scroll'}
+            onClick={() => setIsPaused(!isPaused)}
+          >
+            {isPaused ? <Play size={13} aria-hidden="true" /> : <Pause size={13} aria-hidden="true" />}
+            {isPaused ? 'Resume' : 'Pause'}
+          </button>
         </div>
       </div>
     </section>
@@ -504,12 +617,27 @@ function About() {
     <section className="section about-section" id="about">
       <div className="container about-layout">
         <Reveal className="about-visual">
-          <div className="about-orbit orbit-outer" /><div className="about-orbit orbit-inner" />
-          <div className="about-core"><Network size={30} strokeWidth={1.4} /><span>IDEA → IMPACT</span></div>
-          <span className="orbit-node node-one"><Code2 size={16} /></span>
-          <span className="orbit-node node-two"><Sparkles size={16} /></span>
-          <span className="orbit-node node-three"><Globe2 size={16} /></span>
-          <span className="orbit-note">Thoughtful by design</span>
+          <KeycapOrb
+            keys={aboutKeys}
+            rings={9}
+            scale={0.68}
+            speed={0.55}
+            autoRotate
+            reflection
+            ripple
+            height="100%"
+            background="transparent"
+            glow="#00d68f"
+            palette={{
+              ink: { cap: '#131a15', legend: '#c9f7d8' },
+              ash: { cap: '#c9d8cd', legend: '#173822' },
+              cobalt: { cap: '#0f9f68', legend: '#f4fff8' },
+              lime: { cap: '#7be0a4', legend: '#15462c' },
+              glass: { cap: '#e1f3e7', legend: '#1a7244' },
+            }}
+            className="about-keycap-orb"
+            aria-label="Interactive sphere of technology and AI keycaps"
+          />
         </Reveal>
         <Reveal className="about-copy">
           <span className="section-eyebrow">ABOUT G&A PROVIDERS</span>
